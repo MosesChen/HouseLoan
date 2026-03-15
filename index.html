@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>新青安房貸試算 Pro (v4.0 Flagship)</title>
+    <style>
+        :root {
+            /* 暗色主題 (預設) */
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;       /* Sky Blue */
+            --accent-hover: #0ea5e9;
+            --border-color: #334155;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;       /* 紅色警示 */
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --btn-text: #ffffff;
+        }
+
+        /* 亮色主題變數 */
+        body.light-theme {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent: #0284c7;       /* Darker Blue */
+            --accent-hover: #0369a1;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --btn-text: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-primary); 
+            padding: 15px; 
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding-bottom: 50px; position: relative; }
+        
+        /* 頂部導航與切換開關 */
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            padding-top: 10px; 
+        }
+        .title-group h1 { font-weight: 300; letter-spacing: 1px; margin: 0; font-size: 1.5rem; }
+        .title-group h1 span { font-weight: 800; color: var(--accent); }
+        .subtitle { color: var(--text-secondary); font-size: 0.85rem; margin-top: 5px; }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover { border-color: var(--accent); }
+
+        /* 格線系統 */
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media(min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+        /* 卡片樣式 */
+        .card { 
+            background-color: var(--card-bg); 
+            border-radius: 16px; 
+            padding: 20px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); 
+            margin-bottom: 20px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .card-header { 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            margin-bottom: 20px; 
+            padding-bottom: 12px; 
+            border-bottom: 1px solid var(--border-color); 
+            color: var(--accent); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+
+        /* 輸入框優化 */
+        .input-group { margin-bottom: 15px; position: relative; }
+        .input-group label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper input { 
+            width: 100%; 
+            background: var(--bg-color); 
+            border: 1px solid var(--border-color); 
+            color: var(--text-primary); 
+            padding: 12px; 
+            padding-right: 50px; 
+            border-radius: 8px; 
+            font-size: 1.05rem; 
+            transition: all 0.3s ease; 
+        }
+        .input-wrapper input:focus { outline: none; border-color: var(--accent); }
+        .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.9rem; pointer-events: none; }
+
+        /* 按鈕群組 */
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        
+        .btn { 
+            width: 100%; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 10px; 
+            font-size: 1.05rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #2563eb); 
+            color: var(--btn-text);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .btn-secondary:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; background: var(--accent); color: white; border: none; cursor: pointer; }
+        .btn-sm:hover { background: var(--accent-hover); }
+
+        /* 結果展示區 */
+        .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.95rem; padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
+        .result-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .val { font-family: 'SF Mono', 'Roboto Mono', monospace; font-weight: 600; font-size: 1.1rem; color: var(--text-primary); }
+        .val.highlight { color: var(--accent); font-size: 1.3rem; }
+        .val.warn { color: var(--warning); font-size: 1.3rem; }
+        
+        .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; margin-right: 8px; font-weight: normal; }
+        .bg-success { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+        .bg-warn { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
+
+        /* 條狀圖與說明 */
+        .bar-container { margin-top: 25px; background: var(--bg-color); height: 12px; border-radius: 6px; overflow: hidden; display: flex; }
+        .bar-segment { height: 100%; transition: width 0.6s ease; }
+        .legend { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.8rem; color: var(--text-secondary); }
+        .chart-note { margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary); background: rgba(100,100,100,0.1); padding: 8px; border-radius: 6px; line-height: 1.4; }
+
+        /* 表格優化 */
+        .table-wrapper { overflow-x: auto; max-height: 500px; border-radius: 8px; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 0.9rem; }
+        th { background: var(--bg-color); color: var(--accent); padding: 12px; text-align: right; position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--border-color); white-space: nowrap; }
+        td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+        
+        /* 斑馬紋 */
+        tr:nth-child(even) { background-color: rgba(125,125,125,0.03); }
+        th:first-child, td:first-child { text-align: center; }
+        .note-cell { text-align: left; font-size: 0.8rem; }
+        
+        /* 警示行樣式 */
+        tr.danger-row { background-color: var(--danger-bg) !important; }
+        tr.danger-row td { color: var(--danger); font-weight: 800; border-bottom: 1px solid var(--danger); }
+
+        /* 手機適配 */
+        @media(max-width: 600px) {
+            .container { padding: 10px; }
+            h1 { font-size: 1.2rem; }
+            .theme-toggle span { display: none; } /* 手機版隱藏按鈕文字，只留圖示 */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="title-group">
+            <h1>新青安 <span>CALCULATOR</span></h1>
+            <div class="subtitle">混合制房貸試算 (新青安 + 一般)</div>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+            🌞 切換亮色
+        </button>
+    </header>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header">
+                <span>參數設定</span>
+            </div>
+            
+            <div class="input-group">
+                <label>房屋成交價</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inPrice" value="1000" inputmode="numeric">
+                    <span class="unit">萬元</span>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+                <div class="input-group">
+                    <label>銀行核貸成數</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inLoanRate" value="80" inputmode="decimal">
+                        <span class="unit">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>新青安額度上限</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inCap" value="1000" inputmode="numeric">
+                        <span class="unit">萬元</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+                <div class="input-group">
+                    <label>新青安銀行利率</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inRate1" value="2.150" step="0.001" inputmode="decimal">
+                        <span class="unit">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>政府補貼利率</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inSubsidy" value="0.375" step="0.001" inputmode="decimal">
+                        <span class="unit">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>超額部分一般利率</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inRate2" value="2.300" step="0.001" inputmode="decimal">
+                    <span class="unit">%</span>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+                <div class="input-group">
+                    <label>貸款年限</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inYears" value="30" inputmode="numeric">
+                        <span class="unit">年</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>寬限期</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inGrace" value="5" inputmode="numeric">
+                        <span class="unit">年</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnCalc" onclick="doCalculation()">開始試算</button>
+                <button class="btn btn-secondary" onclick="resetDefaults()">還原預設值</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">試算結果</div>
+            
+            <div class="result-row">
+                <span>新青安實際利率</span>
+                <span class="val highlight" id="outRealRate">0%</span>
+            </div>
+            <div class="result-row">
+                <span>自備款</span>
+                <span class="val" id="outDownPay">0</span>
+            </div>
+            <div class="result-row">
+                <span>貸款總額</span>
+                <span class="val" id="outLoanTotal">0</span>
+            </div>
+
+            <div style="margin: 20px 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 15px 0;">
+                <div class="result-row">
+                    <span><span class="badge bg-success">第一階段</span>寬限期月付</span>
+                    <span class="val highlight" id="outMonthGrace">0</span>
+                </div>
+                <div class="result-row" style="margin-top:10px">
+                    <span><span class="badge bg-warn">第二階段</span>本息攤還月付</span>
+                    <span class="val warn" id="outMonthRepay">0</span>
+                </div>
+            </div>
+
+            <div class="result-row">
+                <span>總利息支出</span>
+                <span class="val" id="outTotalInt">0</span>
+            </div>
+            <div class="result-row">
+                <span>房屋總取得成本</span>
+                <span class="val" id="outTotalCost">0</span>
+            </div>
+
+            <div class="bar-container">
+                <div class="bar-segment" id="barPrin" style="width:50%; background:var(--accent)"></div>
+                <div class="bar-segment" id="barInt" style="width:50%; background:var(--warning)"></div>
+            </div>
+            <div class="legend">
+                <span>🟦 本金 <span id="txtPrinPct">0%</span></span>
+                <span>🟨 利息 <span id="txtIntPct">0%</span></span>
+            </div>
+            <div class="chart-note">
+                <strong>💡 計算方式說明：</strong><br>
+                「本金佔比」= 原始貸款金額 ÷ (原始貸款 + 總利息)<br>
+                「利息佔比」= 總利息支出 ÷ (原始貸款 + 總利息)
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span>詳細還款明細表</span>
+            <button class="btn-sm" onclick="downloadCSV()">📥 下載 CSV</button>
+        </div>
+        <div class="table-wrapper">
+            <table id="detailTable">
+                <thead>
+                    <tr>
+                        <th style="width:60px">期數</th>
+                        <th>本期應繳</th>
+                        <th>償還本金</th>
+                        <th>償還利息</th>
+                        <th>剩餘貸款</th>
+                        <th style="text-align:left">備註</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 全域變數儲存 CSV 內容
+    let globalCSVData = "";
+
+    // ---------------------------------------------------------
+    // 工具函數
+    // ---------------------------------------------------------
+    function fmt(num) {
+        if (isNaN(num)) return "0";
+        return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function val(id) {
+        let el = document.getElementById(id);
+        if (!el) return 0;
+        let v = parseFloat(el.value);
+        return isNaN(v) ? 0 : v;
+    }
+
+    // ---------------------------------------------------------
+    // 主題切換 (Dark/Light)
+    // ---------------------------------------------------------
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('themeBtn');
+        body.classList.toggle('light-theme');
+        
+        if (body.classList.contains('light-theme')) {
+            btn.innerHTML = "🌙 切換暗色";
+        } else {
+            btn.innerHTML = "🌞 切換亮色";
+        }
+    }
+
+    // ---------------------------------------------------------
+    // 還原預設值
+    // ---------------------------------------------------------
+    function resetDefaults() {
+        document.getElementById('inPrice').value = "1000";
+        document.getElementById('inLoanRate').value = "80";
+        document.getElementById('inCap').value = "1000";
+        document.getElementById('inRate1').value = "2.150";
+        document.getElementById('inSubsidy').value = "0.375";
+        document.getElementById('inRate2').value = "2.300";
+        document.getElementById('inYears').value = "30";
+        document.getElementById('inGrace').value = "5";
+        doCalculation(); // 還原後自動重算
+    }
+
+    // ---------------------------------------------------------
+    // 核心計算邏輯
+    // ---------------------------------------------------------
+    function doCalculation() {
+        // 按鈕視覺回饋
+        let btn = document.getElementById("btnCalc");
+        btn.innerText = "計算中...";
+        setTimeout(() => {
+            calculateLogic();
+            btn.innerText = "開始試算";
+        }, 50);
+    }
+
+    function calculateLogic() {
+        // --- 1. 讀取變數 (注意單位換算: 萬元 -> 元) ---
+        const price = val("inPrice") * 10000;  // 萬元轉元
+        const loanPct = val("inLoanRate") / 100;
+        const cap = val("inCap") * 10000;      // 萬元轉元
+        
+        // 利率
+        const rateBank = val("inRate1");
+        const rateSub = val("inSubsidy");
+        const realRate = rateBank - rateSub; // 新青安實際利率
+        const rateExcess = val("inRate2");
+
+        const years = val("inYears");
+        const graceYears = val("inGrace");
+
+        if (years <= 0) return;
+
+        // --- 2. 基礎計算 ---
+        const totalLoan = price * loanPct;
+        const downPay = price - totalLoan;
+        
+        // 拆分貸款 A(新青安) / B(超額)
+        const loanA = Math.min(totalLoan, cap);
+        const loanB = Math.max(0, totalLoan - cap);
+
+        // 月利率
+        const r1 = (realRate / 100) / 12;
+        const r2 = (rateExcess / 100) / 12;
+
+        const totalMonths = Math.floor(years * 12);
+        const graceMonths = Math.floor(graceYears * 12);
+        const repayMonths = totalMonths - graceMonths;
+
+        // --- 3. PMT 計算 ---
+        let pmtA = 0, pmtB = 0;
+        if (repayMonths > 0) {
+            if (r1 > 0) pmtA = loanA * (r1 * Math.pow(1 + r1, repayMonths)) / (Math.pow(1 + r1, repayMonths) - 1);
+            else pmtA = loanA / repayMonths;
+
+            if (loanB > 0) {
+                if (r2 > 0) pmtB = loanB * (r2 * Math.pow(1 + r2, repayMonths)) / (Math.pow(1 + r2, repayMonths) - 1);
+                else pmtB = loanB / repayMonths;
+            }
+        }
+
+        // --- 4. 迴圈生成明細 ---
+        let balA = loanA;
+        let balB = loanB;
+        let totalInt = 0;
+        let html = "";
+        
+        // 初始化 CSV 標頭 (加入 BOM \uFEFF 讓 Excel 正確顯示中文)
+        let csvContent = "\uFEFF期數,本期應繳總額,償還本金,償還利息,剩餘貸款,備註\n";
+
+        let displayGrace = 0;
+        let displayRepay = 0;
+
+        for (let i = 1; i <= totalMonths; i++) {
+            let intA = 0, prinA = 0;
+            let intB = 0, prinB = 0;
+
+            // A 部分
+            if (i <= graceMonths) {
+                intA = balA * r1;
+                prinA = 0;
+            } else {
+                intA = balA * r1;
+                prinA = pmtA - intA;
+                if (balA - prinA < 10) prinA = balA;
+            }
+
+            // B 部分
+            if (loanB > 0) {
+                if (i <= graceMonths) {
+                    intB = balB * r2;
+                    prinB = 0;
+                } else {
+                    intB = balB * r2;
+                    prinB = pmtB - intB;
+                    if (balB - prinB < 10) prinB = balB;
+                }
+            }
+
+            balA -= prinA;
+            balB -= prinB;
+
+            let mInt = intA + intB;
+            let mPrin = prinA + prinB;
+            let mTotal = mInt + mPrin;
+            let mBal = Math.max(0, balA + balB);
+
+            totalInt += mInt;
+
+            if (i === 1) displayGrace = mTotal;
+            if (i === graceMonths + 1) displayRepay = mTotal;
+
+            // 表格樣式處理
+            let note = "";
+            let trClass = "";
+            let noteStyle = "";
+
+            if (i === 1) { 
+                note = "寬限期開始"; 
+                noteStyle = "color:var(--success)";
+            } else if (i === graceMonths + 1) { 
+                note = "★ 寬限期結束 (壓力測試點)"; 
+                trClass = "danger-row"; // 紅色警示行
+            } else if (i === totalMonths || mBal === 0) {
+                note = "貸款結清";
+            }
+
+            // 寫入 CSV
+            csvContent += `${i},${Math.round(mTotal)},${Math.round(mPrin)},${Math.round(mInt)},${Math.round(mBal)},${note}\n`;
+
+            // 寫入 HTML
+            html += `
+                <tr class="${trClass}">
+                    <td>${i}</td>
+                    <td>${fmt(mTotal)}</td>
+                    <td>${fmt(mPrin)}</td>
+                    <td>${fmt(mInt)}</td>
+                    <td>${fmt(mBal)}</td>
+                    <td class="note-cell" style="${noteStyle}">${note}</td>
+                </tr>
+            `;
+
+            if (mBal <= 0 && i > graceMonths) break;
+        }
+
+        // --- 5. 更新 DOM ---
+        document.getElementById("outRealRate").innerText = realRate.toFixed(3) + "%";
+        document.getElementById("outDownPay").innerText = fmt(downPay);
+        document.getElementById("outLoanTotal").innerText = fmt(totalLoan);
+        document.getElementById("outMonthGrace").innerText = fmt(displayGrace);
+        document.getElementById("outMonthRepay").innerText = fmt(displayRepay);
+        document.getElementById("outTotalInt").innerText = fmt(totalInt);
+        document.getElementById("outTotalCost").innerText = fmt(price + totalInt);
+
+        document.querySelector("#detailTable tbody").innerHTML = html;
+        
+        // 儲存 CSV 供下載
+        globalCSVData = csvContent;
+
+        // 更新條狀圖
+        let finalTotal = totalLoan + totalInt;
+        let pctPrin = 0, pctInt = 0;
+        if (finalTotal > 0) {
+            pctPrin = (totalLoan / finalTotal) * 100;
+            pctInt = (totalInt / finalTotal) * 100;
+        }
+        document.getElementById("barPrin").style.width = pctPrin + "%";
+        document.getElementById("barInt").style.width = pctInt + "%";
+        document.getElementById("txtPrinPct").innerText = pctPrin.toFixed(1) + "%";
+        document.getElementById("txtIntPct").innerText = pctInt.toFixed(1) + "%";
+    }
+
+    // ---------------------------------------------------------
+    // CSV 下載功能
+    // ---------------------------------------------------------
+    function downloadCSV() {
+        if (!globalCSVData) {
+            alert("請先進行試算！");
+            return;
+        }
+        // 建立 Blob 物件
+        const blob = new Blob([globalCSVData], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        
+        // 設定檔名 (包含日期)
+        const d = new Date();
+        const dateStr = `${d.getFullYear()}${(d.getMonth()+1).toString().padStart(2,'0')}${d.getDate().toString().padStart(2,'0')}`;
+        link.setAttribute("href", url);
+        link.setAttribute("download", `新青安房貸試算_${dateStr}.csv`);
+        
+        // 觸發下載
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // 初始化
+    window.onload = function() {
+        doCalculation();
+    };
+</script>
+
+</body>
+</html>

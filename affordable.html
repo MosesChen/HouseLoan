@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>購屋能力試算</title>
+    <style>
+        /* --- CSS 樣式 (維持 Weiyen House 質感風格) --- */
+        
+        :root {
+            --brand-primary: #C5A47E; /* 奢華金/米色 */
+            --brand-bg: #1A1A1A;      /* 深灰/黑色背景 */
+            --brand-card-bg: #2b2b2b; /* 卡片背景 */
+            --brand-text: #FFFFFF;    /* 主要文字 */
+            --brand-text-muted: #B0B0B0; /* 次要文字 */
+            --input-bg: #333333;      /* 輸入框背景 */
+            --border-radius: 8px;
+        }
+
+        .calc-widget-container {
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--brand-bg);
+            color: var(--brand-text);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .calc-title {
+            text-align: center;
+            color: var(--brand-primary);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--brand-primary);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .calc-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            background-color: var(--brand-card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* 左側輸入區 */
+        .calc-inputs {
+            flex: 1 1 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.95rem;
+            color: var(--brand-text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid #444;
+            color: var(--brand-text);
+            padding: 12px 15px;
+            font-size: 1rem;
+            border-radius: var(--border-radius);
+            outline: none;
+            transition: border-color 0.3s;
+            box-sizing: border-box; 
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--brand-primary);
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--brand-text-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .calc-btn {
+            background-color: var(--brand-primary);
+            color: #000;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.3s;
+        }
+
+        .calc-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* 右側結果區 */
+        .calc-results {
+            flex: 1 1 300px;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid rgba(197, 164, 126, 0.3);
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            color: var(--brand-text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            color: var(--brand-primary);
+            font-weight: bold;
+        }
+
+        .result-sub {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .calc-note {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+            line-height: 1.5;
+        }
+
+        /* --- CSS 樣式結束 --- */
+    </style>
+</head>
+<body>
+
+<div class="calc-widget-container">
+    <div style="text-align: center;">
+        <h2 class="calc-title">購屋能力試算</h2>
+    </div>
+    
+    <div class="calc-wrapper">
+        <div class="calc-inputs">
+            <div class="input-group">
+                <label for="monthly-payment">預計每月還款金額</label>
+                <div class="input-wrapper">
+                    <input type="number" id="monthly-payment" placeholder="例如：35000">
+                    <span class="input-suffix">元</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="loan-ltv">預計貸款成數</label>
+                <div class="input-wrapper">
+                    <input type="number" id="loan-ltv" value="80" placeholder="通常為 80">
+                    <span class="input-suffix">%</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="loan-years">貸款年限</label>
+                <div class="input-wrapper">
+                    <input type="number" id="loan-years" value="30" placeholder="例如：30">
+                    <span class="input-suffix">年</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="interest-rate">貸款年利率</label>
+                <div class="input-wrapper">
+                    <input type="number" id="interest-rate" value="2.185" step="0.01" placeholder="例如：2.185">
+                    <span class="input-suffix">%</span>
+                </div>
+            </div>
+
+            <button class="calc-btn" onclick="calculateAffordability()">開始試算</button>
+        </div>
+
+        <div class="calc-results">
+            <div class="result-item">
+                <div class="result-label">您負擔得起的房屋總價約為</div>
+                <div class="result-value" id="result-total-price">0 元</div>
+            </div>
+            <div style="width: 100%; height: 1px; background: #444; margin: 15px 0;"></div>
+            <div class="result-item">
+                <div class="result-label">其中銀行貸款金額</div>
+                <div class="result-sub" id="result-loan-amount">0 元</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">您需準備的自備款</div>
+                <div class="result-sub" id="result-down-payment">0 元</div>
+            </div>
+        </div>
+        
+        <p class="calc-note">
+            * 試算結果僅供參考，實際可貸金額與利率仍需視個人信用狀況與銀行鑑價而定。<br>
+            * 計算基準採用本息平均攤還法。<br>
+            * 為方便閱讀，本試算結果已四捨五入至萬元。
+        </p>
+    </div>
+</div>
+
+<script>
+    function formatCurrency(num) {
+        // 將數字格式化為千分位 (例如 10,000,000)
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function calculateAffordability() {
+        // 1. 獲取輸入值
+        const monthlyPayment = parseFloat(document.getElementById('monthly-payment').value);
+        const ltv = parseFloat(document.getElementById('loan-ltv').value); 
+        const years = parseFloat(document.getElementById('loan-years').value);
+        const annualRate = parseFloat(document.getElementById('interest-rate').value);
+
+        // 簡單驗證
+        if (!monthlyPayment || !ltv || !years || !annualRate) {
+            alert("請完整輸入所有欄位數值");
+            return;
+        }
+
+        // 2. 計算邏輯 (本息平均攤還法 - 反推最大可貸金額)
+        const monthlyRate = (annualRate / 100) / 12;
+        const totalMonths = years * 12;
+        const powerFactor = Math.pow(1 + monthlyRate, totalMonths);
+        
+        // 原始計算出的最大貸款金額 (精確到小數點)
+        const rawMaxLoan = (monthlyPayment * (powerFactor - 1)) / (monthlyRate * powerFactor);
+        
+        // 原始計算出的房屋總價 (精確到小數點)
+        const rawTotalPrice = rawMaxLoan / (ltv / 100);
+
+        // --- 核心修改：四捨五入至萬元邏輯 ---
+        
+        // 3. 房屋總價：先除以10000，四捨五入，再乘回10000
+        // 例如：12,345,678 -> 1234.5678 -> 1235 -> 12,350,000
+        const roundedTotalPrice = Math.round(rawTotalPrice / 10000) * 10000;
+
+        // 4. 拆分貸款與自備款 (基於已取整的總價)
+        // 貸款金額：同樣四捨五入至萬元
+        const roundedLoanAmount = Math.round((roundedTotalPrice * (ltv / 100)) / 10000) * 10000;
+        
+        // 自備款：總價 - 貸款 (這樣加總才會正確)
+        const roundedDownPayment = roundedTotalPrice - roundedLoanAmount;
+
+        // 5. 顯示結果
+        document.getElementById('result-total-price').innerText = formatCurrency(roundedTotalPrice) + " 元";
+        document.getElementById('result-loan-amount').innerText = formatCurrency(roundedLoanAmount) + " 元";
+        document.getElementById('result-down-payment').innerText = formatCurrency(roundedDownPayment) + " 元";
+    }
+</script>
+
+</body>
+</html>
