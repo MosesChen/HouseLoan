@@ -8,6 +8,50 @@
     .wed-colon {
       animation: wedSoftBreathe 2s infinite ease-in-out;
     }
+    
+    /* ====== 愛心心跳動畫 ====== */
+    @keyframes wedHeartbeat {
+      0%   { transform: translateY(-50%) scale(1); }
+      14%  { transform: translateY(-50%) scale(1.3); }
+      28%  { transform: translateY(-50%) scale(1); }
+      42%  { transform: translateY(-50%) scale(1.2); }
+      70%  { transform: translateY(-50%) scale(1); }
+      100% { transform: translateY(-50%) scale(1); }
+    }
+    
+    /* ====== 愛心樣式 ====== */
+    .wed-heart {
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      animation: wedHeartbeat 1.2s ease-in-out infinite;
+      z-index: 10;
+    }
+    
+    .wed-heart::before,
+    .wed-heart::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 13px;
+      background-color: #d69c9c;
+      border-radius: 8px 8px 0 0;
+    }
+    
+    .wed-heart::before {
+      left: 8px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+    
+    .wed-heart::after {
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
   </style>
 
   <h3 style="margin: 0 0 25px 0; font-weight: normal; font-size: 1.2rem; letter-spacing: 4px; color: #a88484;">OUR WEDDING</h3>
@@ -34,8 +78,10 @@
       </div>
     </div>
 
-    <div style="width: 70%; height: 2px; background-color: #f6eded; margin: 0 auto 30px; border-radius: 2px; overflow: hidden;">
-      <div id="wed-sec-line" style="height: 100%; background-color: #d69c9c; width: 0%; transition: width 1s linear;"></div>
+    <div style="position: relative; width: 70%; height: 2px; background-color: #f6eded; margin: 0 auto 30px; border-radius: 2px; overflow: visible;">
+      <div id="wed-sec-line" style="position: relative; height: 100%; background-color: #d69c9c; width: 0%; transition: width 1s linear; border-radius: 2px;">
+        <div class="wed-heart"></div>
+      </div>
     </div>
 
     <div style="border-top: 1px solid #f2e1e1; padding-top: 20px;">
@@ -45,7 +91,7 @@
   </div>
 
   <div id="message-content" style="display: none; flex-direction: column; justify-content: center; min-height: 180px; padding: 0 10px;">
-    </div>
+  </div>
 
   <script>
     (function() {
@@ -55,6 +101,8 @@
 
       const targetDate = new Date(targetDateStr).getTime();
       const endDate = targetDate + (weddingDurationHours * 60 * 60 * 1000);
+
+      let lastSeconds = -1;
 
       function updateTimer() {
         const now = new Date().getTime();
@@ -68,7 +116,7 @@
           const days = Math.floor(distance / (1000 * 60 * 60 * 24));
           const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
           const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-          const seconds = Math.floor((distance % (1000 * 60)) / 1000); // 抓取當下的秒數
+          const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
           const formatNum = (num) => num < 10 ? "0" + num : num;
 
@@ -76,18 +124,25 @@
           document.getElementById("wed-hours").innerText = formatNum(hours);
           document.getElementById("wed-mins").innerText = formatNum(minutes);
           
-          // 更新 60 秒流動線進度
           const secLine = document.getElementById("wed-sec-line");
           if (secLine) {
-            // 當秒數歸零時，暫時關閉動畫以避免回彈的視覺突兀感
-            if (seconds === 0) {
+            const elapsedSeconds = 60 - seconds;
+            const progress = (elapsedSeconds / 60) * 100;
+            
+            if (lastSeconds !== -1 && seconds > lastSeconds) {
               secLine.style.transition = "none";
               secLine.style.width = "0%";
+              secLine.offsetHeight;
+              setTimeout(() => {
+                secLine.style.transition = "width 1s linear";
+                secLine.style.width = progress + "%";
+              }, 50);
             } else {
               secLine.style.transition = "width 1s linear";
-              // 計算秒數百分比 (從 0 到 59 秒)
-              secLine.style.width = ((seconds + 1) / 60 * 100) + "%"; 
+              secLine.style.width = progress + "%";
             }
+            
+            lastSeconds = seconds;
           }
 
         } else if (now >= targetDate && now < endDate) {
