@@ -1,23 +1,41 @@
-<div id="wedding-countdown-wrapper" style="all: initial; font-family: 'Georgia', 'Times New Roman', 'PMingLiU', serif; display: block; max-width: 450px; margin: 20px auto; text-align: center; background-color: #fffaf9; border: 1px solid #f2e1e1; border-radius: 16px; padding: 40px 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.03); color: #5c4d4d; box-sizing: border-box;">
+<div id="wedding-countdown-wrapper" style="all: initial; font-family: 'Georgia', 'Times New Roman', 'PMingLiU', serif; display: block; max-width: 450px; margin: 20px auto; text-align: center; background-color: #fffaf9; border: 1px solid #f2e1e1; border-radius: 16px; padding: 40px 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.03); color: #5c4d4d; box-sizing: border-box; overflow: hidden;">
   
+  <style>
+    @keyframes wedSoftBreathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    .wed-colon {
+      animation: wedSoftBreathe 2s infinite ease-in-out;
+    }
+  </style>
+
   <h3 style="margin: 0 0 25px 0; font-weight: normal; font-size: 1.2rem; letter-spacing: 4px; color: #a88484;">OUR WEDDING</h3>
   
   <div id="countdown-content">
-    <div id="wedding-timer" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 30px;">
+    <div id="wedding-timer" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
       <div style="display: flex; flex-direction: column; align-items: center;">
         <span id="wed-days" style="font-size: 2.8rem; font-weight: bold; color: #d69c9c; line-height: 1;">00</span>
         <span style="font-size: 0.85rem; color: #9a8b8b; letter-spacing: 2px; margin-top: 8px;">天</span>
       </div>
-      <div style="font-size: 2.5rem; color: #ebd8d8; font-weight: 300; line-height: 1;">:</div>
+      
+      <div class="wed-colon" style="font-size: 2.5rem; color: #ebd8d8; font-weight: 300; line-height: 1;">:</div>
+      
       <div style="display: flex; flex-direction: column; align-items: center;">
         <span id="wed-hours" style="font-size: 2.8rem; font-weight: bold; color: #d69c9c; line-height: 1;">00</span>
         <span style="font-size: 0.85rem; color: #9a8b8b; letter-spacing: 2px; margin-top: 8px;">小時</span>
       </div>
-      <div style="font-size: 2.5rem; color: #ebd8d8; font-weight: 300; line-height: 1;">:</div>
+      
+      <div class="wed-colon" style="font-size: 2.5rem; color: #ebd8d8; font-weight: 300; line-height: 1;">:</div>
+      
       <div style="display: flex; flex-direction: column; align-items: center;">
         <span id="wed-mins" style="font-size: 2.8rem; font-weight: bold; color: #d69c9c; line-height: 1;">00</span>
         <span style="font-size: 0.85rem; color: #9a8b8b; letter-spacing: 2px; margin-top: 8px;">分</span>
       </div>
+    </div>
+
+    <div style="width: 70%; height: 2px; background-color: #f6eded; margin: 0 auto 30px; border-radius: 2px; overflow: hidden;">
+      <div id="wed-sec-line" style="height: 100%; background-color: #d69c9c; width: 0%; transition: width 1s linear;"></div>
     </div>
 
     <div style="border-top: 1px solid #f2e1e1; padding-top: 20px;">
@@ -26,21 +44,16 @@
     </div>
   </div>
 
-  <div id="message-content" style="display: none; flex-direction: column; justify-content: center; min-height: 160px; padding: 0 10px;">
+  <div id="message-content" style="display: none; flex-direction: column; justify-content: center; min-height: 180px; padding: 0 10px;">
     </div>
 
   <script>
     (function() {
       // 💡 【設定區】請在這裡修改你的實際時間、時區與婚禮持續時間
-      
-      // 1. 婚禮開始時間 (格式：YYYY-MM-DDTHH:mm:ss+時區)
       const targetDateStr = "2026-09-20T12:00:00+08:00"; 
-      
-      // 2. 婚禮預計進行時數 (例如：3小時)
       const weddingDurationHours = 3; 
 
       const targetDate = new Date(targetDateStr).getTime();
-      // 計算婚禮結束的精確毫秒數
       const endDate = targetDate + (weddingDurationHours * 60 * 60 * 1000);
 
       function updateTimer() {
@@ -50,11 +63,12 @@
         const messageElem = document.getElementById('message-content');
 
         if (now < targetDate) {
-          // 【階段一：婚禮還沒開始，顯示倒數】
+          // 【階段一：倒數中】
           const distance = targetDate - now;
           const days = Math.floor(distance / (1000 * 60 * 60 * 24));
           const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
           const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((distance % (1000 * 60)) / 1000); // 抓取當下的秒數
 
           const formatNum = (num) => num < 10 ? "0" + num : num;
 
@@ -62,14 +76,28 @@
           document.getElementById("wed-hours").innerText = formatNum(hours);
           document.getElementById("wed-mins").innerText = formatNum(minutes);
           
+          // 更新 60 秒流動線進度
+          const secLine = document.getElementById("wed-sec-line");
+          if (secLine) {
+            // 當秒數歸零時，暫時關閉動畫以避免回彈的視覺突兀感
+            if (seconds === 0) {
+              secLine.style.transition = "none";
+              secLine.style.width = "0%";
+            } else {
+              secLine.style.transition = "width 1s linear";
+              // 計算秒數百分比 (從 0 到 59 秒)
+              secLine.style.width = ((seconds + 1) / 60 * 100) + "%"; 
+            }
+          }
+
         } else if (now >= targetDate && now < endDate) {
-          // 【階段二：婚禮進行中】(時間介於開始與結束之間)
+          // 【階段二：婚禮進行中】
           countdownElem.style.display = "none";
           messageElem.style.display = "flex";
           messageElem.innerHTML = "<div style='font-size: 1.25rem; color: #d69c9c; letter-spacing: 2px; line-height: 1.8; font-weight: bold;'>婚禮開始囉！<br>還沒到場嗎？路上注意安全唷！</div>";
           
         } else {
-          // 【階段三：婚禮已結束】(時間大於結束時間)
+          // 【階段三：婚禮已結束】
           countdownElem.style.display = "none";
           messageElem.style.display = "flex";
           messageElem.innerHTML = "<div style='font-size: 1.15rem; color: #9a8b8b; letter-spacing: 2px; line-height: 1.8;'>我們的婚禮已經圓滿結束<br>由衷感謝您的蒞臨與祝福</div>";
